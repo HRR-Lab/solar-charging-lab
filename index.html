@@ -29,6 +29,9 @@ svg{display:block;max-width:100%;margin:24px 0 14px}
 .bottom{padding:22px 0;margin-top:30px;border-top:1px solid #273444;font-size:16px}
 footer{padding:0;margin:0;font-size:14px;color:#a7b9ca;border:0}
 @media(max-width:560px){body{font-size:16px}.top{font-size:14px}.tools{gap:6px}.tools a{font-size:14px}svg text{font-size:26px}form label{min-width:70px}#result{font-size:15px;padding:10px}.bottom{align-items:start;flex-direction:column}}
+
+details{margin-top:16px;color:#b6c7d9;font-size:15px}summary{cursor:pointer;padding:8px 0}
+textarea{margin-top:8px;border:1px solid #365069;display:block;width:100%;border-radius:8px;background:#08121d;color:#e8f1f9;font:14px/1.6 monospace;padding:12px;resize:vertical}
 </style></head>
 <body>
 <header class="top"><a href="https://hrr-lab.github.io/#work">← HRR / Portfolio</a><a href="https://github.com/HRR-Lab/solar-charging-lab">Source and tests ↗</a></header>
@@ -39,7 +42,7 @@ footer{padding:0;margin:0;font-size:14px;color:#a7b9ca;border:0}
 <svg role="img" aria-label="Daily energy balance in kilowatt-hours" viewBox="0 0 760 280" id="chart"></svg>
 <p id="result" aria-live="polite"></p>
 
-<div class="tools"><button id="reset">Reset</button><a id="export" download="solar.csv">Download CSV ↓</a></div></section>
+<div class="tools"><button id="reset">Reset</button><a id="export" download="solar.csv">Download CSV ↓</a></div><details><summary>View or copy CSV data</summary><textarea id="rawData" rows="6" aria-label="CSV results" readonly spellcheck="false"></textarea></details></section>
 <h2>How to read the model</h2><p>Assume 80 daytime and 160 evening visits, 4 kWh per visit and 600 kWh of solar generation per day. Daytime charging uses solar first. There is no storage, export credit or hourly power constraint. These illustrative inputs are independent of the team’s annual Dhaka simulation.</p>
 <nav class="bottom" aria-label="Browse simulations"><a href="https://hrr-lab.github.io/residential-load-lab.html">← Residential demand</a><a href="https://hrr-lab.github.io/emg.html">EMG filter →</a></nav>
 <footer>Hasan Rayhan Rabbe · Educational simulation</footer>
@@ -68,7 +71,16 @@ function render(){
   result.textContent = 'Grid savings relative to zero shifts: '+(balance(0).grid-grid)+' kWh/day. '+(x>=70?'All available solar energy is in use.':'Shift '+(70-x)+(x===69?' more visit':' more visits')+' to use all available solar energy.');
   const rows = [['shifted_visits','solar_used_kWh','grid_kWh','unused_solar_kWh','grid_savings_kWh'],[x,used,grid,unused,balance(0).grid-grid]];
   const data = rows.map(row => row.join(',')).join('\r\n');
-  document.querySelector('#export').href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(data);
+  const raw = document.querySelector('#rawData');
+  raw.value = data;
+  raw.onfocus = () => raw.select();
+  const link = document.querySelector('#export');
+  if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+    if (link.href && link.href.startsWith('blob:')) URL.revokeObjectURL(link.href);
+    link.href = URL.createObjectURL(new Blob([data], {type:'text/csv;charset=utf-8'}));
+  } else {
+    link.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(data);
+  }
 
 }
 slider.oninput = render;

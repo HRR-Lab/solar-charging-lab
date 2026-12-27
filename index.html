@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar charging lab · HRR Lab</title>
+<style>
+*{box-sizing:border-box}body{background:#08171c;color:#edf8f6;font:17px/1.55 system-ui,sans-serif;margin:0 auto;max-width:960px;padding:4vw 5vw 60px}
+header,nav{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+a,small,output{color:#ffd078}a{text-underline-offset:5px}small{font:14px monospace;letter-spacing:1px}h1{font-size:clamp(34px,6vw,60px);letter-spacing:-.05em;line-height:1.08;margin:36px 0 16px}
+p{max-width:70ch;color:#bccfd4}section{margin:28px 0;border:1px solid #31464d;border-radius:14px;background:#10242b;padding:clamp(14px,3vw,28px)}
+svg{width:100%;display:block}input{display:block;width:100%;accent-color:#ffd078;cursor:pointer;margin:18px 0 24px}
+button{background:transparent;border:1px solid #70868b;border-radius:6px;color:white;padding:8px 16px;font:inherit;cursor:pointer}button:hover{color:#ffd078}
+output{font-weight:600}h2{font-size:21px}footer{border-top:1px solid #31464d;margin-top:36px;padding-top:18px}
+</style></head>
+<body>
+<header><a href="https://hrr-lab.github.io/">← Hasan Rayhan Rabbe</a><small>02 / ENERGY SYSTEMS</small></header>
+<h1>Solar charging lab</h1><p>How many evening visits should move into daylight? Explore a simplified solar garage serving 240 electric three-wheelers a day.</p>
+<section>
+<nav><label for="control">Visits moved to daylight</label><output id="value" for="control"></output></nav>
+<input id="control" type="range" min="0" max="160" value="40">
+<svg role="img" aria-label="Daily energy balance in kilowatt-hours" viewBox="0 0 760 280" id="chart"></svg>
+<p id="result" aria-live="polite"></p>
+<nav><button id="reset">Reset</button><a href="https://github.com/HRR-Lab/solar-charging-lab">View source ↗</a></nav>
+</section>
+<h2>How to read the model</h2><p>Assume 80 daytime and 160 evening visits, 4 kWh per visit and 600 kWh of solar generation per day. Daytime charging uses solar first. There is no storage, export credit or hourly power constraint. These illustrative inputs are independent of the team’s annual Dhaka simulation.</p>
+<footer><small>HRR LAB &nbsp; / &nbsp; EDUCATIONAL DEMO</small></footer>
+<script>
+// Daily energy balance, no battery or export credit.
+function balance(visits) {
+  const daytime = (80+visits)*4;
+  const evening = (160-visits)*4;
+  const used = Math.min(600,daytime);
+  return {used, grid:daytime-used+evening, unused:600-used};
+}
+const slider = document.querySelector('#control');
+const chart = document.querySelector('#chart');
+const result = document.querySelector('#result');
+const value = document.querySelector('#value');
+function render(){
+  const x = Number(slider.value);
+  const {used, grid, unused} = balance(x);
+  value.textContent = x + ' visits';
+  const bar = (label, kwh, y, color) =>
+    '<text x="8" y="'+y+'" fill="#e1eeee" font-size="24">'+label+' · '+kwh+' kWh</text>' +
+    '<rect x="8" y="'+(y+15)+'" width="740" height="22" rx="5" fill="#283f49"/>' +
+    '<rect x="8" y="'+(y+15)+'" width="'+(740*kwh/960)+'" height="22" rx="5" fill="'+color+'"/>';
+  chart.innerHTML = bar('Solar used',used,30,'#ffd078')+bar('Grid demand',grid,125,'#80c4ff')+bar('Unused solar',unused,220,'#9aabb9');
+  result.textContent = 'Grid savings relative to zero shifts: '+(balance(0).grid-grid)+' kWh/day. '+(x>=70?'All available solar energy is in use.':'Shift '+(70-x)+' more visits to use all available solar energy.');
+}
+slider.oninput = render;
+document.querySelector('#reset').onclick = () => {slider.value = slider.defaultValue; render()};
+render();
+</script></body></html>

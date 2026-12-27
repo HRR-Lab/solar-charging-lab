@@ -17,3 +17,7 @@ Assume 80 daytime and 160 evening visits, 4 kWh per visit and 600 kWh of solar g
 Open `index.html` in a browser. All calculations run locally with no dependencies. To check the model and rendering logic, run `node test.cjs` from the repository root with Node.js 18 or newer.
 
 This educational companion was built with AI assistance for Hasan Rayhan Rabbe’s portfolio.
+
+## Inspect the data
+
+Use **Download CSV** to export the selected charging scenario and its daily energy balance. The browser generates the file locally.

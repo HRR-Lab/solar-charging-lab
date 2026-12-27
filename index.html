@@ -10,19 +10,39 @@ p{max-width:70ch;color:#bccfd4}section{margin:28px 0;border:1px solid #31464d;bo
 svg{width:100%;display:block}input{display:block;width:100%;accent-color:#ffd078;cursor:pointer;margin:18px 0 24px}
 button{background:transparent;border:1px solid #70868b;border-radius:6px;color:white;padding:8px 16px;font:inherit;cursor:pointer}button:hover{color:#ffd078}
 output{font-weight:600}h2{font-size:21px}footer{border-top:1px solid #31464d;margin-top:36px;padding-top:18px}
+
+:root{color-scheme:dark;--accent:#58eadc;background:#080e16}
+body{background:transparent;color:#f2f7ff;font:17px/1.6 system-ui,sans-serif;max-width:990px;padding:0 clamp(16px,5vw,56px) 60px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:4px}
+.top,.bottom,.tools{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.top{padding:22px 0;border-bottom:1px solid #273444;font-size:15px}.top a:first-child{color:#edf7ff;font-weight:700}
+.eyebrow{color:var(--accent);font:14px/1.5 monospace;letter-spacing:.07em;text-transform:uppercase;margin:36px 0 8px}
+h1{font-size:clamp(34px,5vw,56px);line-height:1.1;margin:0 0 16px;letter-spacing:-.05em}
+p{color:#b6c7d9;max-width:72ch}h2{font-size:23px;margin:30px 0 0}
+section{background:#0d1621;margin:26px 0;border:1px solid #293747;border-radius:18px;padding:clamp(16px,3vw,32px)}
+form{gap:16px}form label{flex:auto}select,button{min-height:44px;color:#dcf3fa;background:#142332;border:1px solid #445568;border-radius:8px;padding:8px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--accent);color:var(--accent)}input[type=range]{accent-color:var(--accent);min-height:32px;max-width:100%}
+:focus-visible{outline:3px solid #fdd28d;outline-offset:4px}
+svg{display:block;max-width:100%;margin:24px 0 14px}
+#result{display:block;color:#d9f9f4;background:#11272e;border-left:3px solid var(--accent);border-radius:4px;padding:12px 16px;margin:16px 0 4px;font-weight:500;font-variant-numeric:tabular-nums}
+.tools{margin-top:20px}.tools a{display:inline-flex;min-height:44px;align-items:center;border:1px solid #425666;padding:6px 14px;border-radius:8px;font-size:15px}
+.bottom{padding:22px 0;margin-top:30px;border-top:1px solid #273444;font-size:16px}
+footer{padding:0;margin:0;font-size:14px;color:#a7b9ca;border:0}
+@media(max-width:560px){body{font-size:16px}.top{font-size:14px}.tools{gap:6px}.tools a{font-size:14px}svg text{font-size:26px}form label{min-width:70px}#result{font-size:15px;padding:10px}.bottom{align-items:start;flex-direction:column}}
 </style></head>
 <body>
-<header><a href="https://hrr-lab.github.io/">← Hasan Rayhan Rabbe</a><small>02 / ENERGY SYSTEMS</small></header>
-<h1>Solar charging lab</h1><p>How many evening visits should move into daylight? Explore a simplified solar garage serving 240 electric three-wheelers a day.</p>
+<header class="top"><a href="https://hrr-lab.github.io/#work">← HRR / Portfolio</a><a href="https://github.com/HRR-Lab/solar-charging-lab">Source and tests ↗</a></header>
+<div class="eyebrow">Lab 05 / Solar energy</div><h1>Solar charging lab</h1><p>How many evening visits should move into daylight? Explore a simplified solar garage serving 240 electric three-wheelers a day.</p>
 <section>
 <nav><label for="control">Visits moved to daylight</label><output id="value" for="control"></output></nav>
 <input id="control" type="range" min="0" max="160" value="40">
 <svg role="img" aria-label="Daily energy balance in kilowatt-hours" viewBox="0 0 760 280" id="chart"></svg>
 <p id="result" aria-live="polite"></p>
-<nav><button id="reset">Reset</button><a href="https://github.com/HRR-Lab/solar-charging-lab">View source ↗</a></nav>
-</section>
+
+<div class="tools"><button id="reset">Reset</button><a id="export" download="solar.csv">Download CSV ↓</a></div></section>
 <h2>How to read the model</h2><p>Assume 80 daytime and 160 evening visits, 4 kWh per visit and 600 kWh of solar generation per day. Daytime charging uses solar first. There is no storage, export credit or hourly power constraint. These illustrative inputs are independent of the team’s annual Dhaka simulation.</p>
-<footer><small>HRR LAB &nbsp; / &nbsp; EDUCATIONAL DEMO</small></footer>
+<nav class="bottom" aria-label="Browse simulations"><a href="https://hrr-lab.github.io/residential-load-lab.html">← Residential demand</a><a href="https://hrr-lab.github.io/emg.html">EMG filter →</a></nav>
+<footer>Hasan Rayhan Rabbe · Educational simulation</footer>
 <script>
 // Daily energy balance, no battery or export credit.
 function balance(visits) {
@@ -37,14 +57,19 @@ const result = document.querySelector('#result');
 const value = document.querySelector('#value');
 function render(){
   const x = Number(slider.value);
+  slider.setAttribute("aria-valuetext",x+" visits");
   const {used, grid, unused} = balance(x);
-  value.textContent = x + ' visits';
+  value.textContent = x + (x===1?' visit':' visits');
   const bar = (label, kwh, y, color) =>
     '<text x="8" y="'+y+'" fill="#e1eeee" font-size="24">'+label+' · '+kwh+' kWh</text>' +
     '<rect x="8" y="'+(y+15)+'" width="740" height="22" rx="5" fill="#283f49"/>' +
     '<rect x="8" y="'+(y+15)+'" width="'+(740*kwh/960)+'" height="22" rx="5" fill="'+color+'"/>';
   chart.innerHTML = bar('Solar used',used,30,'#ffd078')+bar('Grid demand',grid,125,'#80c4ff')+bar('Unused solar',unused,220,'#9aabb9');
-  result.textContent = 'Grid savings relative to zero shifts: '+(balance(0).grid-grid)+' kWh/day. '+(x>=70?'All available solar energy is in use.':'Shift '+(70-x)+' more visits to use all available solar energy.');
+  result.textContent = 'Grid savings relative to zero shifts: '+(balance(0).grid-grid)+' kWh/day. '+(x>=70?'All available solar energy is in use.':'Shift '+(70-x)+(x===69?' more visit':' more visits')+' to use all available solar energy.');
+  const rows = [['shifted_visits','solar_used_kWh','grid_kWh','unused_solar_kWh','grid_savings_kWh'],[x,used,grid,unused,balance(0).grid-grid]];
+  const data = rows.map(row => row.join(',')).join('\r\n');
+  document.querySelector('#export').href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(data);
+
 }
 slider.oninput = render;
 document.querySelector('#reset').onclick = () => {slider.value = slider.defaultValue; render()};
